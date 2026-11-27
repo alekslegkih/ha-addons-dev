@@ -51,5 +51,3 @@ RUN chmod +x \
     "${S6_USER_BUNDLES}/user-bundles.d/01-service/finish" \
     "${S6_USER_BUNDLES}/user-bundles.d/02-manager/run" \
     && find "${APP_DIR}" -type f -name "*.sh" -exec chmod +x {} \;
-
-    #    /usr/bin/backup_sync.sh

@@ -1,6 +1,6 @@
 ## Настройки
 
-[English version](https://github.com/alekslegkih/ha-addons/blob/main/backup_sync/DOCS_EN.md)
+[English version](https://github.com/alekslegkih/ha-addons/blob/main/backup_sync/DOCS.md)
 
 ### USB-устройство (`usb_device`)
 
