@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.0
+
+- Changed: Updated base image to 21.1.0.
+- Changed: The mechanism by which the supervisor tracks the completion of a backup creation process has been changed.
+- Fixed: Bug fixes.
+
+
 ## v0.6.3
 
 - Fixed: Various File Manager issues.
