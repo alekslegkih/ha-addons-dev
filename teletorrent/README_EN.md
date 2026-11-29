@@ -49,7 +49,6 @@ Used when Telegram is not directly accessible.
 - **host** — IP address or service name of Transmission  
 - **port** — RPC port (default: `9091`)  
 - **username / password** — if authentication is enabled  
-- **watch_folder** — folder for `.torrent` files (default: `/share/watch`)  
 
 ## Common issues
 

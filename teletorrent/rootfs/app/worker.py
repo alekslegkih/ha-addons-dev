@@ -86,7 +86,6 @@ def main():
         "transmission": transmission.add,
         "emit": emit,
         "lang": lang,
-        "watch_folder": cfg["transmission"].get("watch_folder", "/share/watch"),
 
         # Jellyfin: актуальный список медиатек.
         "jellyfin": jellyfin.list_libraries,

@@ -49,7 +49,6 @@
 - **host** — IP-адрес или имя сервиса Transmission  
 - **port** — порт RPC (по умолчанию `9091`)  
 - **username / password** — если включена авторизация  
-- **watch_folder** — папка для `.torrent` файлов (по умолчанию `/share/watch`)  
 
 ## Частые проблемы
 

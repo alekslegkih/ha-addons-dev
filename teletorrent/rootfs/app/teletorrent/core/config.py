@@ -124,26 +124,21 @@ def build_transmission(cfg):
 
     port = tcfg.get("port", 9091)
 
-    # сразу формируем конечный URL
+    # Формируем конечный URL
     url = f"http://{host}:{port}/transmission/rpc"
 
     username = tcfg.get("username")
     password = tcfg.get("password")
 
-    # если нет авторизации — просто None
+    # Если нет авторизации — просто None
     auth = None
     if username and password:
         auth = [username, password]
 
-    # дефолтная папка для fallback
-    watch_folder = tcfg.get("watch_folder", "/share/watch")
-
     return {
         "url": url,
-        "auth": auth,
-        "watch_folder": watch_folder
+        "auth": auth
     }
-
 
 # ------------------------------------------------------------------------------
 # Нормализуем: Jellyfin
