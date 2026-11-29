@@ -8,7 +8,11 @@ from teletorrent.core.logger import get_logger
 from teletorrent.core.loader import load_lang_file
 
 from teletorrent.telegram import api
-from teletorrent.telegram.handlers import handle_text, handle_document
+from teletorrent.telegram.handlers import (
+    handle_text,
+    handle_document,
+    handle_callback
+)
 from teletorrent.telegram.offset import get_offset, set_offset
 
 from teletorrent.transmission import client as transmission
@@ -83,6 +87,12 @@ def main():
         "emit": emit,
         "lang": lang,
         "watch_folder": cfg["transmission"].get("watch_folder", "/share/watch"),
+
+        # Jellyfin: актуальный список медиатек.
+        "jellyfin": jellyfin.list_libraries,
+
+        # Telegram: подтверждение нажатия inline-кнопки.
+        "answer_callback": api.answer_callback_query,
     }
 
     logger.green("Worker started and waiting...")
@@ -116,19 +126,55 @@ def main():
 
             last_update_id = None
 
-            # ----------------------------------------------------------
-            # Обработка обновлений
-            # ----------------------------------------------------------
+            # ------------------------------------------------------------------------------
+            # Обработка обновлений Telegram
+            # ------------------------------------------------------------------------------
+
             for update in updates.get("result", []):
                 update_id = update["update_id"]
 
-                # защита от дублей
+                # Защита от повторной обработки.
                 if update_id in processed_updates:
                     continue
+
                 processed_updates.add(update_id)
+
+                # Сохраняем update_id также для callback_query.
+                last_update_id = update_id
+
+                # --------------------------------------------------------------------------
+                # Inline-кнопки: выбор медиатеки
+                # --------------------------------------------------------------------------
+
+                if "callback_query" in update:
+                    callback = update["callback_query"]
+                    callback_user_id = callback.get("from", {}).get("id")
+
+                    if callback_user_id not in users:
+                        api.answer_callback_query(
+                            callback["id"],
+                            "Нет доступа"
+                        )
+                        continue
+
+                    try:
+                        handle_callback(ctx, callback)
+                    except Exception as e:
+                        logger.yellow(f"Callback handler error: {e}")
+                        api.answer_callback_query(
+                            callback["id"],
+                            "Ошибка обработки выбора"
+                        )
+
+                    continue
+
+                # --------------------------------------------------------------------------
+                # Обычные сообщения
+                # --------------------------------------------------------------------------
 
                 if "message" not in update:
                     continue
+
 
                 msg = update["message"]
 
@@ -137,8 +183,6 @@ def main():
 
                 if not chat_id or not user_id:
                     continue
-
-                last_update_id = update_id
 
                 text = msg.get("text", "").strip()
 

@@ -211,3 +211,19 @@ def download_file(file_id, timeout=35):
     r.raise_for_status()
 
     return r.content
+
+# ------------------------------------------------------------------------------
+# Callback Query API
+# ------------------------------------------------------------------------------
+
+def answer_callback_query(callback_query_id, text=None):
+    # Подтверждает нажатие inline-кнопки Telegram.
+
+    params = {
+        "callback_query_id": callback_query_id
+    }
+
+    if text:
+        params["text"] = text
+
+    return telegram_api("answerCallbackQuery", params)

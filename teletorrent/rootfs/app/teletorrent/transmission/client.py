@@ -100,7 +100,7 @@ def list_full():
 # ------------------------------------------------------------------------------
 # Публичный API: ДОбавляем torrent / magnet ссылку
 # ------------------------------------------------------------------------------
-def add(magnet=None, torrent_bytes=None, max_retries=2):
+def add(magnet=None, torrent_bytes=None, max_retries=2, label=None):
     # Добавляет torrent или magnet в Transmission.
     # Возвращает:
     # - success
@@ -118,22 +118,25 @@ def add(magnet=None, torrent_bytes=None, max_retries=2):
         if m:
             torrent_hash = m.group(1).lower()
 
-    # Собираем payload
+    # Собираем payload для Transmission RPC.
     def build_payload():
+        arguments = {}
+
+        # Передаём метку выбранной медиатеки Jellyfin.
+        if label:
+            arguments["labels"] = [label]
+
         if magnet:
-            return {
-                "method": "torrent-add",
-                "arguments": {
-                    "filename": magnet
-                }
-            }
+            arguments["filename"] = magnet
         else:
-            return {
-                "method": "torrent-add",
-                "arguments": {
-                    "metainfo": base64.b64encode(torrent_bytes).decode()
-                }
-            }
+            arguments["metainfo"] = base64.b64encode(
+                torrent_bytes
+            ).decode()
+
+        return {
+            "method": "torrent-add",
+            "arguments": arguments
+        }
 
     # Основной цикл retry
     for attempt in range(max_retries + 1):
