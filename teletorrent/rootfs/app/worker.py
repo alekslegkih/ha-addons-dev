@@ -60,20 +60,6 @@ def main():
     transmission.init(cfg)
     jellyfin.init(cfg)
 
-    # Проверяем подключение к Jellyfin и получаем медиатеки.
-    try:
-        libraries = jellyfin.list_libraries()
-
-        for library in libraries:
-            logger.log(
-                f"Jellyfin library: {library['name']} "
-                f"(ItemId: {library['item_id']})"
-            )
-
-    except Exception as e:
-        logger.red(f"Jellyfin library request failed: {e}")
-
-
     # ------------------------------------------------------------------
     # 5. Подготовка пользователей
     # ------------------------------------------------------------------
@@ -213,7 +199,7 @@ def main():
         # --------------------------------------------------------------
         except Exception as e:
             safe_error = api.sanitize_error(e)
-            # logger.red(f"Telegram error: {safe_error}")
+            logger.red(f"Telegram error: {safe_error}")
 
             error_count += 1
 
