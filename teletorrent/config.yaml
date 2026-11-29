@@ -1,6 +1,6 @@
 name: TeleTorrent
 description: "Send torrents from Telegram to Transmission, with optional Jellyfin library selection"
-version: "0.4.9"
+version: "0.4.0"
 slug: teletorrent
 url: "https://github.com/alekslegkih/ha-addons/tree/main/teletorrent"
 
@@ -36,6 +36,7 @@ schema:
     username: str?
     password: password?
   jellyfin:
+    enabled: bool
     host: str
     port: port?
     api_key: password?
@@ -56,6 +57,7 @@ options:
     username: ""
     password: ""
   jellyfin:
+    enabled: false
     host: ""
     port: 8096
     api_key: ""

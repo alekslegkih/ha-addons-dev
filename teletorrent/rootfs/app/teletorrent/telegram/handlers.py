@@ -21,6 +21,65 @@ def t(lang, section, key, **kwargs):
 
 
 # ------------------------------------------------------------------------------
+# Transmission: передача торрента
+# ------------------------------------------------------------------------------
+
+def _add_torrent(ctx, chat_id, user_name, torrent_data, label=None):
+    # Передаёт magnet или .torrent в Transmission.
+
+    send = ctx["send"]
+    transmission = ctx["transmission"]
+    emit = ctx["emit"]
+    lang = ctx["lang"]
+
+    torrent_type = torrent_data["type"]
+
+    if torrent_type == "magnet":
+        result = transmission(
+            magnet=torrent_data["magnet"],
+            label=label
+        )
+        section = "magnet"
+
+    else:
+        result = transmission(
+            torrent_bytes=torrent_data["torrent_bytes"],
+            label=label
+        )
+        section = "torrent"
+
+    # Формируем ответ пользователю.
+    status_map = {
+        "success": "added",
+        "duplicate": "duplicate",
+        "error": "error"
+    }
+
+    status_key = status_map.get(result, "error")
+
+    send(
+        chat_id,
+        t(lang, section, status_key, user=user_name)
+    )
+
+    # Формируем событие Home Assistant.
+    event = {
+        "reason": f"{torrent_type}_{result}",
+        "user_name": user_name
+    }
+
+    if label:
+        event["library_id"] = (
+            label[3:] if label.startswith("jf_") else label
+        )
+
+    if torrent_type == "torrent":
+        event["name"] = torrent_data["filename"]
+
+    emit("event", event)
+
+
+# ------------------------------------------------------------------------------
 # Jellyfin: показать список медиатек
 # ------------------------------------------------------------------------------
 
@@ -30,9 +89,14 @@ def _request_libraries(ctx, chat_id, user_id, user_name, torrent_data):
     send = ctx["send"]
     jellyfin = ctx["jellyfin"]
 
+    # Если Jellyfin отключён — сразу передаём торрент в Transmission.
+    if not ctx.get("jellyfin_enabled", True):
+        _add_torrent(ctx, chat_id, user_name, torrent_data)
+        return
+
     try:
         libraries = jellyfin()
-    except Exception as e:
+    except Exception:
         send(chat_id, "❌ Не удалось получить список медиатек Jellyfin.")
         return
 
@@ -109,12 +173,13 @@ def handle_text(ctx, msg, user_name):
         send(chat_id, t(lang, "start", "text"))
         return True
 
-    # Проверка magnet
+    # Проверка magnet.
     if not text.startswith("magnet:?xt=urn:btih:"):
         return False
 
-    # Вместо немедленной передачи в Transmission
-    # сначала предлагаем выбрать медиатеку.
+    # Передаём торрент на обработку.
+    # При включённом Jellyfin будет предложен выбор медиатеки.
+    # При выключенном — торрент сразу уйдёт в Transmission.
     _request_libraries(
         ctx,
         chat_id,
@@ -134,7 +199,7 @@ def handle_text(ctx, msg, user_name):
 # ------------------------------------------------------------------------------
 
 def handle_document(ctx, msg, user_name):
-    # Скачивает .torrent и ожидает выбора медиатеки.
+    # Скачивает .torrent и передаёт его на обработку.
 
     send = ctx["send"]
     lang = ctx["lang"]
@@ -166,7 +231,9 @@ def handle_document(ctx, msg, user_name):
         send(chat_id, t(lang, "errors", "download_failed", user=user_name))
         return
 
-    # Сохраняем bytes в памяти до выбора медиатеки.
+    # Передаём торрент на обработку.
+    # При включённом Jellyfin будет предложен выбор медиатеки.
+    # При выключенном — торрент сразу уйдёт в Transmission.
     _request_libraries(
         ctx,
         chat_id,
@@ -187,11 +254,7 @@ def handle_document(ctx, msg, user_name):
 def handle_callback(ctx, callback):
     # Обрабатывает нажатие inline-кнопки выбора медиатеки.
 
-    send = ctx["send"]
-    transmission = ctx["transmission"]
-    emit = ctx["emit"]
     answer = ctx["answer_callback"]
-    lang = ctx["lang"]
 
     callback_id = callback["id"]
     user_id = callback["from"]["id"]
@@ -215,7 +278,7 @@ def handle_callback(ctx, callback):
         )
         return
 
-    # Разбираем callback_data: jf:request_id:item_id
+    # Разбираем callback_data: jf:request_id:item_id.
     parts = data.split(":", 2)
 
     if len(parts) != 3:
@@ -242,57 +305,19 @@ def handle_callback(ctx, callback):
     answer(callback_id, f"Выбрано: {library['name']}")
 
     torrent_data = pending["torrent_data"]
-    torrent_type = torrent_data["type"]
-
-    # --------------------------------------------------------------------------
-    # Передача торрента в Transmission
-    # --------------------------------------------------------------------------
 
     # Формируем метку на основе ItemId выбранной медиатеки Jellyfin.
     label = f"jf_{item_id}"
 
-    if torrent_type == "magnet":
-        result = transmission(
-            magnet=torrent_data["magnet"],
+    # Передаём торрент в Transmission.
+    # Временное состояние удаляется даже при ошибке передачи.
+    try:
+        _add_torrent(
+            ctx,
+            chat_id,
+            pending["user_name"],
+            torrent_data,
             label=label
         )
-        section = "magnet"
-
-    else:
-        result = transmission(
-            torrent_bytes=torrent_data["torrent_bytes"],
-            label=label
-        )
-        section = "torrent"
-
-    # --------------------------------------------------------------------------
-    # Ответ пользователю
-    # --------------------------------------------------------------------------
-
-    status_map = {
-        "success": "added",
-        "duplicate": "duplicate",
-        "error": "error"
-    }
-
-    status_key = status_map.get(result, "error")
-
-    send(
-        chat_id,
-        t(lang, section, status_key, user=pending["user_name"])
-    )
-
-    # --------------------------------------------------------------------------
-    # Событие Home Assistant
-    # --------------------------------------------------------------------------
-
-    event = {
-        "reason": f"{torrent_type}_{result}",
-        "user_name": pending["user_name"],
-        "library_id": item_id
-    }
-
-    if torrent_type == "torrent":
-        event["name"] = torrent_data["filename"]
-
-    emit("event", event)
+    finally:
+        _pending_torrents.pop(key, None)

@@ -89,6 +89,7 @@ def main():
 
         # Jellyfin: актуальный список медиатек.
         "jellyfin": jellyfin.list_libraries,
+        "jellyfin_enabled": cfg.get("jellyfin", {}).get("enabled", True),
 
         # Telegram: подтверждение нажатия inline-кнопки.
         "answer_callback": api.answer_callback_query,

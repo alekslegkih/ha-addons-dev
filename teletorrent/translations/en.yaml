@@ -92,6 +92,11 @@ configuration:
       Settings for connecting to the Jellyfin server.
     fields:
 
+      enabled:
+        name: Enable integration with Jellyfin
+        description: >
+          Includes integration with Jellyfin to retrieve media libraries.
+
       host:
         name: Jellyfin Host
         description: >

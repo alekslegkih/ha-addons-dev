@@ -149,16 +149,18 @@ def build_jellyfin(cfg):
 
     jcfg = cfg.get("jellyfin", {})
 
+    enabled = jcfg.get("enabled", True)
     host = jcfg.get("host")
     port = jcfg.get("port", 8096)
     api_key = jcfg.get("api_key")
 
-    # Если адрес не указан — Jellyfin пока не настроен.
+    # Если Jellyfin выключен — подключение не настраиваем.
     url = None
-    if host:
+    if enabled and host:
         url = f"http://{host}:{port}"
 
     return {
+        "enabled": enabled,
         "url": url,
         "api_key": api_key
     }

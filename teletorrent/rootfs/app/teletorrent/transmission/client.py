@@ -24,10 +24,7 @@ _session_id = None
 # Инициализация
 # ------------------------------------------------------------------------------
 def init(config):
-    # Инициализация клиента Transmission.
-    # - сохраняет URL
-    # - сохраняет auth (или None)
-    # - создаёт requests.Session
+    # Инициализация клиента Transmission и проверка доступности RPC.
 
     global _session, _url, _auth, _session_id
 
@@ -39,10 +36,28 @@ def init(config):
     _auth = tuple(auth) if auth else None
 
     _session = requests.Session()
-
     _session_id = None
 
     logger.log(f"Transmission client initialized: {_url}")
+
+    # Проверяем доступность Transmission через RPC.
+    try:
+        response = _rpc_call({
+            "method": "session-get"
+        })
+
+        if response.get("result") != "success":
+            raise RuntimeError(
+                f"Unexpected Transmission RPC response: {response}"
+            )
+
+        logger.log("Transmission connection verified")
+
+    except Exception as e:
+        logger.red(f"Transmission initialization failed: {e}")
+        raise RuntimeError(
+            f"Transmission is unavailable: {e}"
+        ) from e
 
 
 # ------------------------------------------------------------------------------

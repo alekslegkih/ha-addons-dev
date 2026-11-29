@@ -90,6 +90,11 @@ configuration:
       Настройки подключения к серверу Jellyfin.
     fields:
 
+      enabled:
+        name: Включить интеграцию с Jellyfin
+        description: >
+          Включает использование интеграции с Jellyfin для получений медиабиблиотек.
+
       host:
         name: Хост Jellyfin
         description: >

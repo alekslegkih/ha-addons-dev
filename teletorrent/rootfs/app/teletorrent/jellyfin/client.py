@@ -9,6 +9,7 @@ logger = get_logger(__name__)
 # Internal state
 # ------------------------------------------------------------------------------
 
+_enabled = True
 _session = None
 _url = None
 _api_key = None
@@ -17,24 +18,44 @@ _api_key = None
 # ------------------------------------------------------------------------------
 # Инициализация
 # ------------------------------------------------------------------------------
-
 def init(config):
-    # Инициализация клиента Jellyfin.
+    # Инициализация клиента Jellyfin и проверка доступности API.
 
-    global _session, _url, _api_key
+    global _session, _url, _api_key, _enabled
 
     jcfg = config.get("jellyfin", {})
 
+    _enabled = jcfg.get("enabled", True)
     _url = jcfg.get("url")
     _api_key = jcfg.get("api_key")
 
-    _session = requests.Session()
-
-    if not _url or not _api_key:
-        logger.yellow("Jellyfin is not configured")
+    # Если Jellyfin выключен — подключение не требуется.
+    if not _enabled:
+        _session = None
+        logger.log("Jellyfin integration disabled")
         return
 
+    _session = requests.Session()
+
+    # Проверяем обязательные параметры конфигурации.
+    if not _url or not _api_key:
+        raise RuntimeError(
+            "Jellyfin is enabled but not configured: "
+            "host or api_key is missing"
+        )
+
     logger.log(f"Jellyfin client initialized: {_url}")
+
+    # Проверяем доступность Jellyfin API.
+    try:
+        _api_get("/System/Info")
+        logger.log("Jellyfin connection verified")
+
+    except Exception as e:
+        logger.red(f"Jellyfin initialization failed: {e}")
+        raise RuntimeError(
+            f"Jellyfin is unavailable: {e}"
+        ) from e
 
 
 # ------------------------------------------------------------------------------
@@ -71,6 +92,9 @@ def _api_get(endpoint, timeout=10):
 
 def list_libraries():
     # Получает список медиатек Jellyfin.
+
+    if not _enabled:
+        return []
 
     data = _api_get("/Library/VirtualFolders")
 
