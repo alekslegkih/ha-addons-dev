@@ -12,6 +12,7 @@ from teletorrent.telegram.handlers import handle_text, handle_document
 from teletorrent.telegram.offset import get_offset, set_offset
 
 from teletorrent.transmission import client as transmission
+from teletorrent.jellyfin import client as jellyfin
 from teletorrent.ha.events import emit
 
 
@@ -57,6 +58,21 @@ def main():
     # ------------------------------------------------------------------
     api.init(cfg)
     transmission.init(cfg)
+    jellyfin.init(cfg)
+
+    # Проверяем подключение к Jellyfin и получаем медиатеки.
+    try:
+        libraries = jellyfin.list_libraries()
+
+        for library in libraries:
+            logger.log(
+                f"Jellyfin library: {library['name']} "
+                f"(ItemId: {library['item_id']})"
+            )
+
+    except Exception as e:
+        logger.red(f"Jellyfin library request failed: {e}")
+
 
     # ------------------------------------------------------------------
     # 5. Подготовка пользователей
