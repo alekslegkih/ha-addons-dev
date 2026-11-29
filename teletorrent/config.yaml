@@ -1,6 +1,6 @@
 name: TeleTorrent
 description: "Receive torrents from external sources and forward them to a torrent client"
-version: "0.3.7"
+version: "0.4.0"
 slug: teletorrent
 url: "https://github.com/alekslegkih/ha-addons/tree/main/teletorrent"
 
@@ -36,6 +36,10 @@ schema:
     username: str?
     password: password?
     watch_folder: str?
+  jellyfin:
+    host: str
+    port: port?
+    api_key: password?
 
 options:
   token: ""
@@ -53,4 +57,7 @@ options:
     username: ""
     password: ""
     watch_folder: "/share/watch"
-
+  jellyfin:
+    host: ""
+    port: 8096
+    api_key: ""

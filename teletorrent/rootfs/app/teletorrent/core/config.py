@@ -146,6 +146,29 @@ def build_transmission(cfg):
 
 
 # ------------------------------------------------------------------------------
+# Нормализуем: Jellyfin
+# ------------------------------------------------------------------------------
+
+def build_jellyfin(cfg):
+    # Подготавливаем конфиг для Jellyfin.
+
+    jcfg = cfg.get("jellyfin", {})
+
+    host = jcfg.get("host")
+    port = jcfg.get("port", 8096)
+    api_key = jcfg.get("api_key")
+
+    # Если адрес не указан — Jellyfin пока не настроен.
+    url = None
+    if host:
+        url = f"http://{host}:{port}"
+
+    return {
+        "url": url,
+        "api_key": api_key
+    }
+
+# ------------------------------------------------------------------------------
 # Нормализуем: Proxy
 # ------------------------------------------------------------------------------
 
@@ -220,11 +243,13 @@ def main():
     # ------------------------------------------------------------------
     telegram = build_telegram(cfg)
     transmission = build_transmission(cfg)
+    jellyfin = build_jellyfin(cfg)
     proxy = build_proxy(cfg)
 
     runtime_cfg = {
         "telegram": telegram,
         "transmission": transmission,
+        "jellyfin": jellyfin,
         "proxy": proxy
     }
 
