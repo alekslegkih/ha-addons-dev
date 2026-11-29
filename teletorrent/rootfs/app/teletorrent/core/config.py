@@ -120,7 +120,8 @@ def build_transmission(cfg):
 
     host = tcfg.get("host")
     if not host:
-        fail("transmission: 'host' is required")
+        logger.red("Transmission is not configured: host is missing")
+        raise SystemExit(1)
 
     port = tcfg.get("port", 9091)
 
