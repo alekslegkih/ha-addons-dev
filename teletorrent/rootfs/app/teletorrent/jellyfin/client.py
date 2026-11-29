@@ -39,10 +39,11 @@ def init(config):
 
     # Проверяем обязательные параметры конфигурации.
     if not _url or not _api_key:
-        raise RuntimeError(
+        logger.red(
             "Jellyfin is enabled but not configured: "
             "host or api_key is missing"
         )
+        raise SystemExit(1)
 
     logger.log(f"Jellyfin client initialized: {_url}")
 
@@ -50,12 +51,9 @@ def init(config):
     try:
         _api_get("/System/Info")
         logger.log("Jellyfin connection verified")
-
     except Exception as e:
-        logger.red(f"Jellyfin initialization failed: {e}")
-        raise RuntimeError(
-            f"Jellyfin is unavailable: {e}"
-        ) from e
+        logger.red(f"Jellyfin is unavailable: {e}")
+        raise SystemExit(1)
 
 
 # ------------------------------------------------------------------------------

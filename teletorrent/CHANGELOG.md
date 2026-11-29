@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.1
+
+- Improve: Exit with a clear error message when Jellyfin is enabled but not configured or its API is unavailable.
+
 ## v0.4.0
 
 - Change: Updated base image from Python 3.13 / Alpine 3.23 to Python 3.13 / Alpine 3.24.
