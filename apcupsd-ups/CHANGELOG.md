@@ -1,13 +1,5 @@
 # Changelog
 
-## v0.3.2
-
-- Fixed: error in Dockerfile
-
-## v0.3.1
-
-- Fixed: error in config.yaml
-
 ## v0.3.0
 
 - Added: Network UPS monitoring mode using apcupsd network protocol
