@@ -1,5 +1,5 @@
 name: apcupsd (APC UPS)
-version: "0.3.0"
+version: "0.3.1"
 slug: apcupsd-ups
 description: apcupsd-based service for monitoring APC UPS devices
 url: "https://github.com/alekslegkih/ha-addons/tree/main/apcupsd-ups"
@@ -18,10 +18,10 @@ options:
   shutdown_host: true
   shutdown_battery_level: 10
   shutdown_runtime: 5
-  use_usb: bool
+  use_usb: true
   network:
-    host: str
-    port: port
+    host: ""
+    port: 3551
 
 schema:
   shutdown_host: bool
@@ -29,8 +29,8 @@ schema:
   shutdown_runtime: int(1,60)?
   use_usb: bool
   network:
-    host: ""
-    port: 3551
+    host: str
+    port: port?
 
 ports:
   3551/tcp: null
