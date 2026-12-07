@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.0
+
+- Added: Network UPS monitoring mode using apcupsd network protocol
+- Changed: Updated base image to 21.1.1
+
 ## v0.2.2
 
 - Changed: Updated base image to 21.0.11
