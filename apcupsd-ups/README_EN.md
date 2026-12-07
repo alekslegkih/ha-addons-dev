@@ -4,7 +4,7 @@
 
 Addon for **Home Assistant** providing an apcupsd-based service for monitoring APC UPS devices.
 
-Runs in the background and integrates with Home Assistant for monitoring, 
+Runs in the background and integrates with Home Assistant for monitoring,
 retrieving UPS status data, and performing safe system shutdown.
 
 ## Features
